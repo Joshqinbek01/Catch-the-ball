@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Catch the Ball</title>
+
+<style>
+body {
+  text-align: center;
+  font-family: Arial;
+  background: #111;
+  color: #fff;
+}
+
+#game {
+  width: 400px;
+  height: 500px;
+  background: #000;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #fff;
+}
+
+#paddle {
+  width: 60px;
+  height: 12px;
+  background: lime;
+  position: absolute;
+  bottom: 10px;
+  left: 170px;
+}
+
+.ball {
+  width: 18px;
+  height: 18px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Catch the Ball</h1>
+<p>Score: <span id="score">0</span> | Lives: <span id="lives">3</span></p>
+
+<div id="game">
+  <div id="paddle"></div>
+</div>
+
+<script>
+const game = document.getElementById("game");
+const paddle = document.getElementById("paddle");
+const scoreDisplay = document.getElementById("score");
+const livesDisplay = document.getElementById("lives");
+
+let paddleX = 170;
+let score = 0;
+let lives = 3;
+let speed = 4;
+let balls = [];
+
+game.addEventListener("mousemove", (e) => {
+  const rect = game.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  paddleX = mouseX - 30;
+  if (paddleX < 0) paddleX = 0;
+  if (paddleX > 340) paddleX = 340;
+  paddle.style.left = paddleX + "px";
+});
+
+function createBall() {
+  const ball = document.createElement("div");
+  ball.classList.add("ball");
+  const ballObj = {
+    el: ball,
+    x: Math.random() * 380,
+    y: 0,
+    speed: speed + Math.random() * 2
+  };
+  ball.style.left = ballObj.x + "px";
+  game.appendChild(ball);
+  balls.push(ballObj);
+}
+
+function updateGame() {
+  balls.forEach((b, index) => {
+    b.y += b.speed;
+    b.el.style.top = b.y + "px";
+
+    if (b.y > 470 && b.x > paddleX && b.x < paddleX + 60) {
+      score++;
+      scoreDisplay.textContent = score;
+      if (score % 5 === 0) {
+        speed += 0.5;
+        createBall();
+      }
+      b.el.remove();
+      balls.splice(index, 1);
+      createBall();
+    }
+
+    if (b.y > 500) {
+      lives--;
+      livesDisplay.textContent = lives;
+      b.el.remove();
+      balls.splice(index, 1);
+      createBall();
+      if (lives <= 0) {
+        alert("Game Over! Score: " + score);
+        location.reload();
+      }
+    }
+  });
+}
+
+createBall();
+setInterval(updateGame, 30);
+</script>
+
+</body>
+</html>
